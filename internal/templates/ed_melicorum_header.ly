@@ -2,7 +2,7 @@
 
 \header {
   %% book header, which is inherited by the first bookpart
-  copyright = "FABRICA SALVADORIS MMXXV (© Salvador Workshop, 2025)"
+  % copyright = "FABRICA SALVADORIS MMXXVI (© Salvador Workshop, 2026)"
   %% parttagline = "excud. Editoris Melicorum"
-  tagline = "excud. Editoris Melicorum"
+  tagline = "excudit EdiMeli / engraved by EdiMeli"
 }

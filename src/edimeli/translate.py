@@ -65,7 +65,7 @@ def translate():
 
     for proj_id in input_dir_projects:
         doc_id = proj_id
-        doc_version = "0.8"
+        doc_version = "0.9"
 
         proj_meta_path = os.path.join(
             paths["input_dir"], doc_id, filenames["input_meta_filename"]
@@ -145,8 +145,6 @@ def translate():
         title_data = {
             "DocTitle": in_doc["name"],
             "DocTitleLat": in_doc["nameLat"],
-            "DocPart": "Complete Guitar Version",
-            "DocPartLat": "Versio Cuncta Citharœdi",
             "DocVersion": doc_version,
             "DocVersionLat": write_roman_version(doc_version),
         }
