@@ -20,9 +20,9 @@ logfile_path = cfg_data["lilypond_log_filepath"]
 # USING LILYPOND
 
 
-def incoha(doc_path, doc_version):
+def draft_sheets(doc_path, doc_version):
     """Drafts arrangement / composition sheets"""
-    print(f"> incoha()")
+    print(f"> draft_sheets()")
     print(f"    doc_path: {doc_path}")
     print(f"    doc_version: {doc_version}")
     out_file_name = os.path.basename(doc_path).replace(".ly", f"-v{doc_version}")

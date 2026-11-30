@@ -3,9 +3,9 @@ import pathlib
 import sys, os, time, json, logging, re
 
 from .utils import get_cfg_data, write_roman, write_roman_version
-from .incoha import incoha
-from .lectormelicus.lector_melicus import lege_tabulae_gabc, copy_conv_gabc_vars, copy_static_files
-from .scriptormelicus.scriptor_melicus import (
+from .draft_sheets import draft_sheets
+from .converter.converter import convert_gabc_to_ly, copy_conv_gabc_vars, copy_static_files
+from .engraver.engraver import (
     write_song_ly,
     write_title_ly,
     write_layout_ly,
@@ -66,7 +66,7 @@ def translate_all():
             cfg_data["data_templates_dir"], "bookpart_gtr_all.ly"
         )
 
-        gabc_file_meta = lege_tabulae_gabc(doc_id, in_doc["sourceDocs"])
+        gabc_file_meta = convert_gabc_to_ly(doc_id, in_doc["sourceDocs"])
 
         # ------------------
         # LilyPond variables
@@ -221,7 +221,7 @@ def translate_all():
             # write_song_ly(bookparts_gt_solo, template_gt_solo_path, song_data)
 
         # Create arrangement / composition sheets
-        incoha(in_doc["path"], doc_version)
+        draft_sheets(in_doc["path"], doc_version)
 
     print("\n----------------------------------------------------------------\n")
 

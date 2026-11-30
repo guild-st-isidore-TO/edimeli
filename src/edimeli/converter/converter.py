@@ -83,7 +83,7 @@ def copy_static_files(doc_id):
 
 
 
-def lege_tabulae_gabc(doc_id, source_docs):
+def convert_gabc_to_ly(doc_id, source_docs):
     """Converts GABC files to LY"""
     print(f"> lege_tabulae_gabc()")
     print(f"    doc_id: {doc_id}")
