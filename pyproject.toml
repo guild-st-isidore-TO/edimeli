@@ -1,6 +1,6 @@
 [project]
 name = "edimeli"
-version = "0.1.2"
+version = "0.1.3dev0"
 description = "EdiMeli is a music typesetting toolkit for musicians working with Gregorian notation (square notes)."
 authors = [{ name = "RJ Salvador", email = "salvador.workshop@gmail.com" }]
 readme = "README.md"
@@ -12,9 +12,7 @@ packages = [{include = "edimeli", from = "src"}]
 package-mode = false
 
 [tool.poetry.scripts]
-translate-all = "src.edimeli.translate_all:translate_all"
-translate-solo = "src.edimeli.translate_solo:translate_solo"
-translate-accomp = "src.edimeli.translate_accomp:translate_accomp"
+translate = "src.edimeli.translate:translate"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

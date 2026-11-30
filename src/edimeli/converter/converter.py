@@ -75,7 +75,7 @@ def copy_static_files(doc_id):
 
 def convert_gabc_to_ly(doc_id, source_docs):
     """Converts GABC files to LY"""
-    print(f"> lege_tabulae_gabc()")
+    print(f"> convert_gabc_to_ly()")
     print(f"    doc_id: {doc_id}")
     print(f"    source_docs: {source_docs}")
     doc_metadata = {}
@@ -178,8 +178,8 @@ def copy_conv_gabc_vars(
     conv_ly_filepath,
     vocals_ly_path,
     lyrics_ly_path,
-    gtr_comp_ly_path,
-    gtr_solo_ly_path,
+    # gtr_comp_ly_path,
+    # gtr_solo_ly_path,
 ):
     """Reads and copies a file of converted LY code (from gabctk)"""
     print(f"> copy_conv_gabc_vars()")
@@ -187,13 +187,13 @@ def copy_conv_gabc_vars(
     print(f"    conv_ly_filepath: {conv_ly_filepath}")
     print(f"    vocals_ly_path: {vocals_ly_path}")
     print(f"    lyrics_ly_path: {lyrics_ly_path}")
-    print(f"    gtr_comp_ly_path: {gtr_comp_ly_path}")
-    print(f"    gtr_solo_ly_path: {gtr_solo_ly_path}")
+    # print(f"    gtr_comp_ly_path: {gtr_comp_ly_path}")
+    # print(f"    gtr_solo_ly_path: {gtr_solo_ly_path}")
     ly_script_stack = []
     vocals_name = f"Vocals{fname_slug}"
     lyrics_name = f"Lyrics{fname_slug}"
-    gtr_comp_name = f"GtrComp{fname_slug}"
-    gtr_solo_name = f"GtrSolo{fname_slug}"
+    # gtr_comp_name = f"GtrComp{fname_slug}"
+    # gtr_solo_name = f"GtrSolo{fname_slug}"
 
     ly_transpose = "c"
     output_types = ["vocals", "lyrics", "gtr_comp", "gtr_solo"]
@@ -203,10 +203,10 @@ def copy_conv_gabc_vars(
         match o_type:
             case "lyrics":
                 return lyrics_ly_path
-            case "gtr_comp":
-                return gtr_comp_ly_path
-            case "gtr_solo":
-                return gtr_solo_ly_path
+            # case "gtr_comp":
+            #     return gtr_comp_ly_path
+            # case "gtr_solo":
+            #     return gtr_solo_ly_path
             case _:
                 # defaults to "vocals"
                 return vocals_ly_path
@@ -258,11 +258,11 @@ def copy_conv_gabc_vars(
                     if "MusiqueTheme =" in valid_line:
                         valid_line = valid_line.replace("MusiqueTheme", vocals_name)
                         output_type = "vocals"
-                        gtr_comp_ln = ly_line.replace("MusiqueTheme", gtr_comp_name)
-                        gtr_solo_ln = ly_line.replace("MusiqueTheme", gtr_solo_name)
+                        # gtr_comp_ln = ly_line.replace("MusiqueTheme", gtr_comp_name)
+                        # gtr_solo_ln = ly_line.replace("MusiqueTheme", gtr_solo_name)
 
-                        lines_gtr_comp.append(gtr_comp_ln)
-                        lines_gtr_solo.append(gtr_solo_ln)
+                        # lines_gtr_comp.append(gtr_comp_ln)
+                        # lines_gtr_solo.append(gtr_solo_ln)
                         # lines_gtr_solo.append("\\transpose c c' {\n")
 
                     if "Paroles =" in valid_line:
@@ -291,12 +291,12 @@ def copy_conv_gabc_vars(
     # -------------------------------------
     # Computed variables (transposed, etc.)
 
-    with open(gtr_comp_ly_path, "a") as gtr_comp_file:
-        for gtr_comp_line in lines_gtr_comp:
-            gtr_comp_file.write(gtr_comp_line)
+    # with open(gtr_comp_ly_path, "a") as gtr_comp_file:
+    #     for gtr_comp_line in lines_gtr_comp:
+    #         gtr_comp_file.write(gtr_comp_line)
 
-    with open(gtr_solo_ly_path, "a") as gtr_solo_file:
-        for gtr_solo_line in lines_gtr_solo:
-            gtr_solo_file.write(gtr_solo_line)
+    # with open(gtr_solo_ly_path, "a") as gtr_solo_file:
+    #     for gtr_solo_line in lines_gtr_solo:
+    #         gtr_solo_file.write(gtr_solo_line)
 
     return ly_transpose

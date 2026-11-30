@@ -25,7 +25,7 @@ input_dir_projects = list(map(lambda path_obj: path_obj.name, input_dir_project_
 script_desc = "Transforms models in the given input project"
 
 
-def translate_all():
+def translate():
     parser = argparse.ArgumentParser(description=script_desc)
     args = parser.parse_args()
 
@@ -58,10 +58,10 @@ def translate_all():
             paths["data_templates_dir"], "ed_melicorum_title.ly"
         )
         template_layout_path = os.path.join(
-            paths["data_templates_dir"], "layout_all.ly"
+            paths["data_templates_dir"], "layout.ly"
         )
-        template_gt_all_path = os.path.join(
-            paths["data_templates_dir"], "bookpart_gtr_all.ly"
+        template_bookpart_path = os.path.join(
+            paths["data_templates_dir"], "bookpart.ly"
         )
 
         gabc_file_meta = convert_gabc_to_ly(doc_id, in_doc["sourceDocs"])
@@ -75,31 +75,25 @@ def translate_all():
         vars_lyrics_path = os.path.join(
             configuration_data["output_dir_ly"], doc_id, f"{doc_id}_lyrics.ly"
         )
-        vars_gt_comp_path = os.path.join(
-            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_gt_comp.ly"
-        )
-        vars_gt_solo_path = os.path.join(
-            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_gt_solo.ly"
-        )
 
         # ----------------------
         # LilyPond bookpart sets
 
-        bookparts_gt_all = os.path.join(
-            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_bkpts_gt_all.ly"
+        bookparts_path = os.path.join(
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_bkpts.ly"
         )
 
         # ------------------------
         # Document sections, parts
 
-        title_gt_all_path = os.path.join(
-            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_title_gt_all.ly"
+        title_path = os.path.join(
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_title.ly"
         )
-        layout_gt_all_path = os.path.join(
-            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_layout_gt_all.ly"
+        layout_path = os.path.join(
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_layout.ly"
         )
 
-        in_doc.update({"id": doc_id, "path": layout_gt_all_path})
+        in_doc.update({"id": doc_id, "path": layout_path})
 
         print("> in_doc")
         print("> " + json.dumps(in_doc, indent=2))
@@ -122,15 +116,9 @@ def translate_all():
         clear_fpaths = [
             vars_vocals_path,
             vars_lyrics_path,
-            vars_gt_comp_path,
-            vars_gt_solo_path,
-            bookparts_gt_all,
-            # bookparts_gt_accomp,
-            # bookparts_gt_solo,
-            title_gt_all_path,
-            layout_gt_all_path,
-            # title_gt_accomp_path,
-            # title_gt_solo_path,
+            bookparts_path,
+            title_path,
+            layout_path,
         ]
 
         for fpath in clear_fpaths:
@@ -161,13 +149,13 @@ def translate_all():
             "DocVersion": doc_version,
             "DocVersionLat": write_roman_version(doc_version),
         }
-        write_title_ly(title_gt_all_path, template_title_path, title_data)
+        write_title_ly(title_path, template_title_path, title_data)
 
         layout_data = {
             "FilenameSlug": doc_id,
             "OutLocation": ".",
         }
-        write_layout_ly(layout_gt_all_path, template_layout_path, layout_data)
+        write_layout_ly(layout_path, template_layout_path, layout_data)
 
         # Copying LY vars, writing song part
         print(list(intermediate_ly_paths))
@@ -190,8 +178,6 @@ def translate_all():
                 conv_gabc_doc,
                 vars_vocals_path,
                 vars_lyrics_path,
-                vars_gt_comp_path,
-                vars_gt_solo_path,
             )
 
             # can't be moved here yet :(
@@ -212,7 +198,7 @@ def translate_all():
                 "Database": "GregoBase",
             }
 
-            write_song_ly(bookparts_gt_all, template_gt_all_path, song_data)
+            write_song_ly(bookparts_path, template_bookpart_path, song_data)
             # write_song_ly(bookparts_gt_accomp, template_gt_accomp_path, song_data)
             # write_song_ly(bookparts_gt_solo, template_gt_solo_path, song_data)
 
@@ -223,4 +209,4 @@ def translate_all():
 
 
 if __name__ == "__translate_all__":
-    translate_all()
+    translate()
