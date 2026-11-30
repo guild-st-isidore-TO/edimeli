@@ -24,6 +24,32 @@ input_dir_projects = list(map(lambda path_obj: path_obj.name, input_dir_project_
 
 script_desc = "Transforms models in the given input project"
 
+# ---------
+# Templates
+
+template_paths = {
+    "title": os.path.join(paths["data_templates_dir"], "ed_melicorum_title.ly"),
+    "layout": os.path.join(paths["data_templates_dir"], "layout.ly"),
+    "bookpart": os.path.join(paths["data_templates_dir"], "bookpart.ly"),
+}
+
+
+def setup_clear_file(filepath):
+    """Create parent folder and initialize blank file"""
+    fpath_dir = pathlib.Path(filepath).parents[0]
+    try:
+        os.makedirs(fpath_dir)
+        print(f"> Nested directories '{fpath_dir}' created successfully.")
+    except FileExistsError:
+        print(f"> One or more directories in '{fpath_dir}' already exist.")
+    except PermissionError:
+        print(f"> Permission denied: Unable to create '{fpath_dir}'.")
+    except Exception as e:
+        print(f"> An error occurred: {e}")
+
+    with open(filepath, "w") as ofile:
+        ofile.write("\n")  # clearing text
+
 
 def translate():
     parser = argparse.ArgumentParser(description=script_desc)
@@ -50,19 +76,6 @@ def translate():
 
         in_doc = dict()
         in_doc.update(in_meta)
-
-        # ---------
-        # Templates
-
-        template_title_path = os.path.join(
-            paths["data_templates_dir"], "ed_melicorum_title.ly"
-        )
-        template_layout_path = os.path.join(
-            paths["data_templates_dir"], "layout.ly"
-        )
-        template_bookpart_path = os.path.join(
-            paths["data_templates_dir"], "bookpart.ly"
-        )
 
         gabc_file_meta = convert_gabc_to_ly(doc_id, in_doc["sourceDocs"])
 
@@ -122,19 +135,7 @@ def translate():
         ]
 
         for fpath in clear_fpaths:
-            fpath_dir = pathlib.Path(fpath).parents[0]
-            try:
-                os.makedirs(fpath_dir)
-                print(f"> Nested directories '{fpath_dir}' created successfully.")
-            except FileExistsError:
-                print(f"> One or more directories in '{fpath_dir}' already exist.")
-            except PermissionError:
-                print(f"> Permission denied: Unable to create '{fpath_dir}'.")
-            except Exception as e:
-                print(f"> An error occurred: {e}")
-
-            with open(fpath, "w") as ofile:
-                ofile.write("\n")  # clearing text
+            setup_clear_file(fpath)
 
         copy_static_files(doc_id)
 
@@ -149,13 +150,13 @@ def translate():
             "DocVersion": doc_version,
             "DocVersionLat": write_roman_version(doc_version),
         }
-        write_title_ly(title_path, template_title_path, title_data)
+        write_title_ly(title_path, template_paths["title"], title_data)
 
         layout_data = {
             "FilenameSlug": doc_id,
             "OutLocation": ".",
         }
-        write_layout_ly(layout_path, template_layout_path, layout_data)
+        write_layout_ly(layout_path, template_paths["layout"], layout_data)
 
         # Copying LY vars, writing song part
         print(list(intermediate_ly_paths))
@@ -180,9 +181,6 @@ def translate():
                 vars_lyrics_path,
             )
 
-            # can't be moved here yet :(
-            # gabc_file_meta = lege_tabulae_gabc(in_doc["id"], in_doc["sourceDocs"])
-
             song_data = {
                 "Title": gabc_file_meta[meta_key]["name"],
                 "Subtitle": gabc_file_meta[meta_key]["office-part"],
@@ -198,9 +196,7 @@ def translate():
                 "Database": "GregoBase",
             }
 
-            write_song_ly(bookparts_path, template_bookpart_path, song_data)
-            # write_song_ly(bookparts_gt_accomp, template_gt_accomp_path, song_data)
-            # write_song_ly(bookparts_gt_solo, template_gt_solo_path, song_data)
+            write_song_ly(bookparts_path, template_paths["bookpart"], song_data)
 
         # Create arrangement / composition sheets
         draft_sheets(in_doc["path"], doc_version)
