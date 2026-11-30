@@ -24,8 +24,34 @@ input_dir_projects = list(map(lambda path_obj: path_obj.name, input_dir_project_
 
 script_desc = "Transforms models in the given input project"
 
+# ---------
+# Templates
 
-def translate_all():
+template_paths = {
+    "title": os.path.join(paths["data_templates_dir"], "ed_melicorum_title.ly"),
+    "layout": os.path.join(paths["data_templates_dir"], "layout.ly"),
+    "bookpart": os.path.join(paths["data_templates_dir"], "bookpart.ly"),
+}
+
+
+def setup_clear_file(filepath):
+    """Create parent folder and initialize blank file"""
+    fpath_dir = pathlib.Path(filepath).parents[0]
+    try:
+        os.makedirs(fpath_dir)
+        print(f"> Nested directories '{fpath_dir}' created successfully.")
+    except FileExistsError:
+        print(f"> One or more directories in '{fpath_dir}' already exist.")
+    except PermissionError:
+        print(f"> Permission denied: Unable to create '{fpath_dir}'.")
+    except Exception as e:
+        print(f"> An error occurred: {e}")
+
+    with open(filepath, "w") as ofile:
+        ofile.write("\n")  # clearing text
+
+
+def translate():
     parser = argparse.ArgumentParser(description=script_desc)
     args = parser.parse_args()
 
@@ -39,7 +65,7 @@ def translate_all():
 
     for proj_id in input_dir_projects:
         doc_id = proj_id
-        doc_version = "0.8"
+        doc_version = "0.9"
 
         proj_meta_path = os.path.join(
             paths["input_dir"], doc_id, filenames["input_meta_filename"]
@@ -50,19 +76,6 @@ def translate_all():
 
         in_doc = dict()
         in_doc.update(in_meta)
-
-        # ---------
-        # Templates
-
-        template_title_path = os.path.join(
-            paths["data_templates_dir"], "ed_melicorum_title.ly"
-        )
-        template_layout_path = os.path.join(
-            paths["data_templates_dir"], "layout_all.ly"
-        )
-        template_gt_all_path = os.path.join(
-            paths["data_templates_dir"], "bookpart_gtr_all.ly"
-        )
 
         gabc_file_meta = convert_gabc_to_ly(doc_id, in_doc["sourceDocs"])
 
@@ -75,31 +88,25 @@ def translate_all():
         vars_lyrics_path = os.path.join(
             configuration_data["output_dir_ly"], doc_id, f"{doc_id}_lyrics.ly"
         )
-        vars_gt_comp_path = os.path.join(
-            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_gt_comp.ly"
-        )
-        vars_gt_solo_path = os.path.join(
-            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_gt_solo.ly"
-        )
 
         # ----------------------
         # LilyPond bookpart sets
 
-        bookparts_gt_all = os.path.join(
-            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_bkpts_gt_all.ly"
+        bookparts_path = os.path.join(
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_bkpts.ly"
         )
 
         # ------------------------
         # Document sections, parts
 
-        title_gt_all_path = os.path.join(
-            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_title_gt_all.ly"
+        title_path = os.path.join(
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_title.ly"
         )
-        layout_gt_all_path = os.path.join(
-            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_layout_gt_all.ly"
+        layout_path = os.path.join(
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_layout.ly"
         )
 
-        in_doc.update({"id": doc_id, "path": layout_gt_all_path})
+        in_doc.update({"id": doc_id, "path": layout_path})
 
         print("> in_doc")
         print("> " + json.dumps(in_doc, indent=2))
@@ -122,31 +129,13 @@ def translate_all():
         clear_fpaths = [
             vars_vocals_path,
             vars_lyrics_path,
-            vars_gt_comp_path,
-            vars_gt_solo_path,
-            bookparts_gt_all,
-            # bookparts_gt_accomp,
-            # bookparts_gt_solo,
-            title_gt_all_path,
-            layout_gt_all_path,
-            # title_gt_accomp_path,
-            # title_gt_solo_path,
+            bookparts_path,
+            title_path,
+            layout_path,
         ]
 
         for fpath in clear_fpaths:
-            fpath_dir = pathlib.Path(fpath).parents[0]
-            try:
-                os.makedirs(fpath_dir)
-                print(f"> Nested directories '{fpath_dir}' created successfully.")
-            except FileExistsError:
-                print(f"> One or more directories in '{fpath_dir}' already exist.")
-            except PermissionError:
-                print(f"> Permission denied: Unable to create '{fpath_dir}'.")
-            except Exception as e:
-                print(f"> An error occurred: {e}")
-
-            with open(fpath, "w") as ofile:
-                ofile.write("\n")  # clearing text
+            setup_clear_file(fpath)
 
         copy_static_files(doc_id)
 
@@ -156,18 +145,16 @@ def translate_all():
         title_data = {
             "DocTitle": in_doc["name"],
             "DocTitleLat": in_doc["nameLat"],
-            "DocPart": "Complete Guitar Version",
-            "DocPartLat": "Versio Cuncta Citharœdi",
             "DocVersion": doc_version,
             "DocVersionLat": write_roman_version(doc_version),
         }
-        write_title_ly(title_gt_all_path, template_title_path, title_data)
+        write_title_ly(title_path, template_paths["title"], title_data)
 
         layout_data = {
             "FilenameSlug": doc_id,
             "OutLocation": ".",
         }
-        write_layout_ly(layout_gt_all_path, template_layout_path, layout_data)
+        write_layout_ly(layout_path, template_paths["layout"], layout_data)
 
         # Copying LY vars, writing song part
         print(list(intermediate_ly_paths))
@@ -190,12 +177,7 @@ def translate_all():
                 conv_gabc_doc,
                 vars_vocals_path,
                 vars_lyrics_path,
-                vars_gt_comp_path,
-                vars_gt_solo_path,
             )
-
-            # can't be moved here yet :(
-            # gabc_file_meta = lege_tabulae_gabc(in_doc["id"], in_doc["sourceDocs"])
 
             song_data = {
                 "Title": gabc_file_meta[meta_key]["name"],
@@ -212,9 +194,7 @@ def translate_all():
                 "Database": "GregoBase",
             }
 
-            write_song_ly(bookparts_gt_all, template_gt_all_path, song_data)
-            # write_song_ly(bookparts_gt_accomp, template_gt_accomp_path, song_data)
-            # write_song_ly(bookparts_gt_solo, template_gt_solo_path, song_data)
+            write_song_ly(bookparts_path, template_paths["bookpart"], song_data)
 
         # Create arrangement / composition sheets
         draft_sheets(in_doc["path"], doc_version)
@@ -223,4 +203,4 @@ def translate_all():
 
 
 if __name__ == "__translate_all__":
-    translate_all()
+    translate()

@@ -75,7 +75,7 @@ def copy_static_files(doc_id):
 
 def convert_gabc_to_ly(doc_id, source_docs):
     """Converts GABC files to LY"""
-    print(f"> lege_tabulae_gabc()")
+    print(f"> convert_gabc_to_ly()")
     print(f"    doc_id: {doc_id}")
     print(f"    source_docs: {source_docs}")
     doc_metadata = {}
@@ -115,11 +115,6 @@ def convert_gabc_to_ly(doc_id, source_docs):
             print("> Execution failed:", e, file=sys.stderr)
     print(f"    doc_metadata:\n{doc_metadata}")
     return doc_metadata
-
-
-def mark_conv_gabc_line(conv_ly_line, action, data):
-    """Use the given action and data to do something with the LY line"""
-    return 0
 
 
 def analyze_conv_gabc_line(conv_ly_line):
@@ -178,8 +173,6 @@ def copy_conv_gabc_vars(
     conv_ly_filepath,
     vocals_ly_path,
     lyrics_ly_path,
-    gtr_comp_ly_path,
-    gtr_solo_ly_path,
 ):
     """Reads and copies a file of converted LY code (from gabctk)"""
     print(f"> copy_conv_gabc_vars()")
@@ -187,26 +180,18 @@ def copy_conv_gabc_vars(
     print(f"    conv_ly_filepath: {conv_ly_filepath}")
     print(f"    vocals_ly_path: {vocals_ly_path}")
     print(f"    lyrics_ly_path: {lyrics_ly_path}")
-    print(f"    gtr_comp_ly_path: {gtr_comp_ly_path}")
-    print(f"    gtr_solo_ly_path: {gtr_solo_ly_path}")
-    ly_script_stack = []
+
     vocals_name = f"Vocals{fname_slug}"
     lyrics_name = f"Lyrics{fname_slug}"
-    gtr_comp_name = f"GtrComp{fname_slug}"
-    gtr_solo_name = f"GtrSolo{fname_slug}"
 
+    ly_script_stack = []
     ly_transpose = "c"
-    output_types = ["vocals", "lyrics", "gtr_comp", "gtr_solo"]
     output_type = "vocals"
 
     def get_write_path(o_type):
         match o_type:
             case "lyrics":
                 return lyrics_ly_path
-            case "gtr_comp":
-                return gtr_comp_ly_path
-            case "gtr_solo":
-                return gtr_solo_ly_path
             case _:
                 # defaults to "vocals"
                 return vocals_ly_path
@@ -214,18 +199,17 @@ def copy_conv_gabc_vars(
     # -------------------------
     # Reading converted LY file
 
-    lines_gtr_comp = []
-    lines_gtr_solo = []
-
     with open(conv_ly_filepath) as f:
         for ly_line in f:
             script_evt_type = analyze_conv_gabc_line(ly_line)
             is_valid_copy = False
             if script_evt_type is not None:
+                # we're dealing with a "special" line of text
                 if (
                     script_evt_type in bracket_delim_blocks
                     or script_evt_type in dbl_ang_bracket_delim_blocks
                 ):
+                    # delimiter found
                     ly_script_stack.append(script_evt_type)
 
                 if "musiquetheme" in ly_script_stack or "paroles" in ly_script_stack:
@@ -240,9 +224,6 @@ def copy_conv_gabc_vars(
                     script_evt_type == "end_bracket"
                     and ly_script_stack[-1] in bracket_delim_blocks
                 ):
-                    if "musiquetheme" in ly_script_stack:
-                        lines_gtr_comp.append("}\n\n")
-                        lines_gtr_solo.append("}\n\n")
                     ly_script_stack.remove(ly_script_stack[-1])
                 elif (
                     script_evt_type == "end_dbl_ang_bracket"
@@ -258,12 +239,6 @@ def copy_conv_gabc_vars(
                     if "MusiqueTheme =" in valid_line:
                         valid_line = valid_line.replace("MusiqueTheme", vocals_name)
                         output_type = "vocals"
-                        gtr_comp_ln = ly_line.replace("MusiqueTheme", gtr_comp_name)
-                        gtr_solo_ln = ly_line.replace("MusiqueTheme", gtr_solo_name)
-
-                        lines_gtr_comp.append(gtr_comp_ln)
-                        lines_gtr_solo.append(gtr_solo_ln)
-                        # lines_gtr_solo.append("\\transpose c c' {\n")
 
                     if "Paroles =" in valid_line:
                         valid_line = valid_line.replace("Paroles", lyrics_name)
@@ -271,12 +246,6 @@ def copy_conv_gabc_vars(
 
                     with open(get_write_path(output_type), "a") as evt_file:
                         evt_file.write(valid_line)
-                    if output_type == "vocals" and script_evt_type in [
-                        "comment",
-                        "key",
-                    ]:
-                        lines_gtr_comp.append(valid_line)
-                        lines_gtr_solo.append(valid_line)
 
             else:
                 # "Regular degular" text lines
@@ -284,19 +253,5 @@ def copy_conv_gabc_vars(
                     ly_line = remove_gabc_junk(ly_line)
                     with open(get_write_path(output_type), "a") as non_evt_file:
                         non_evt_file.write(ly_line)
-                    if output_type == "vocals":
-                        lines_gtr_comp.append("R1\n")
-                        lines_gtr_solo.append(ly_line)
-
-    # -------------------------------------
-    # Computed variables (transposed, etc.)
-
-    with open(gtr_comp_ly_path, "a") as gtr_comp_file:
-        for gtr_comp_line in lines_gtr_comp:
-            gtr_comp_file.write(gtr_comp_line)
-
-    with open(gtr_solo_ly_path, "a") as gtr_solo_file:
-        for gtr_solo_line in lines_gtr_solo:
-            gtr_solo_file.write(gtr_solo_line)
 
     return ly_transpose

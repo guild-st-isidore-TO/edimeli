@@ -4,8 +4,6 @@
 
 \include "TemplateOutLocation/TemplateFilenameSlug_vocals.ly"
 \include "TemplateOutLocation/TemplateFilenameSlug_lyrics.ly"
-\include "TemplateOutLocation/TemplateFilenameSlug_gt_comp.ly"
-\include "TemplateOutLocation/TemplateFilenameSlug_gt_solo.ly"
 
 \book {
 
@@ -18,7 +16,7 @@
   %%------------------------------------
   %% Title Page
 
-  \include "TemplateOutLocation/TemplateFilenameSlug_title_gt_accomp.ly"
+  \include "TemplateOutLocation/TemplateFilenameSlug_title.ly"
   
   %%------------------------------------
   %% Table of Contents, Preface
@@ -28,6 +26,6 @@
   %%------------------------------------
   %% Main Content
 
-  \include "TemplateOutLocation/TemplateFilenameSlug_bkpts_gt_accomp.ly"
+  \include "TemplateOutLocation/TemplateFilenameSlug_bkpts.ly"
 
 }

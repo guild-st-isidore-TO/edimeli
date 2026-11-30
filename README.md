@@ -27,7 +27,7 @@ Different sheet types for the same hymn:
 
 Sets up the project
 
-### `poetry run translate-all`
+### `poetry run translate`
 
 Translates all the contents of the `input/` directory, organized by folder.
 
