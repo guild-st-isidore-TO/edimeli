@@ -6,40 +6,30 @@
 import sys, subprocess, os, shutil
 from pathlib import Path
 
-from ..utils import print_frame, get_cfg_data
+from ..utils import print_frame
+from ..configuration import filenames, paths, configuration_data
+
+from .converter_utils import (
+    source_abbrevs,
+    meta_prop_keywords,
+    bracket_delim_blocks,
+    dbl_ang_bracket_delim_blocks,
+    script_features_declarations_map,
+    script_features_variables_map,
+    script_features_score_map,
+)
 
 # -------------
 # CONFIGURATION
 
 fileDir = os.path.dirname(os.path.realpath(__file__))
-cfg_data = get_cfg_data()
 
-Path(cfg_data["output_dir_ly_data"]).mkdir(parents=True, exist_ok=True)
+Path(paths["output_dir_ly_data"]).mkdir(parents=True, exist_ok=True)
 
 
 def get_gabc_metadata(gabc_data_file):
     print(f"> get_gabc_metadata()")
     print(f"    gabc_data_file: {gabc_data_file}")
-
-    source_abbrevs = {
-        "Liber antiphonarius, 1960": "L.Ant '60",
-        "The Liber Usualis, 1961": "L.Usu '61",
-        "Chants of the Church, 1956": "Ch.otC '56",
-        "Graduale Romanum, 1908": "G.Rom '08",
-        "Graduale Romanum, 1961": "G.Rom '61",
-        "Graduale Romanum, 1974": "G.Rom '74",
-        "Graduale simplex, 1975": "G.Smp '75",
-        "Gregorian Missal, 1990": "Gr.Mis '90",
-        "Liber cantualis, 1983": "L.Cant '83",
-    }
-    meta_prop_keywords = [
-        "name",
-        "office",
-        "mode",
-        "book",
-        "transcriber",
-        "publisher",
-    ]
 
     gabc_metadata = {}
 
@@ -65,25 +55,25 @@ def copy_static_files(doc_id):
     def get_static_outpath_obj(static_in_path):
         print(f"> copy_static_files()")
         print(f"    static_in_path: {static_in_path}")
-        in_path = os.path.join(cfg_data["data_templates_dir"], static_in_path)
-        out_path = os.path.join(cfg_data["output_ly_dir"], doc_id, static_in_path)
+        in_path = os.path.join(paths["data_templates_dir"], static_in_path)
+        out_path = os.path.join(paths["output_ly_dir"], doc_id, static_in_path)
         print(f"    in_path: {in_path}")
         print(f"    out_path: {out_path}")
         return {
-            'in': in_path,
-            'out': out_path,
+            "in": in_path,
+            "out": out_path,
         }
-    static_filepaths = cfg_data['static_internal_paths']
+
+    static_filepaths = filenames["static_internal_paths"]
     static_out_path_data = list(map(get_static_outpath_obj, static_filepaths))
 
     for out_idx, out_path_obj in enumerate(static_out_path_data, start=1):
-        src = out_path_obj['in']
-        dest = out_path_obj['out']
+        src = out_path_obj["in"]
+        dest = out_path_obj["out"]
         shutil.copy(src, dest)
 
 
-
-def lege_tabulae_gabc(doc_id, source_docs):
+def convert_gabc_to_ly(doc_id, source_docs):
     """Converts GABC files to LY"""
     print(f"> lege_tabulae_gabc()")
     print(f"    doc_id: {doc_id}")
@@ -92,28 +82,27 @@ def lege_tabulae_gabc(doc_id, source_docs):
     ctr_files = 1
 
     for source_doc in source_docs:
-        inFilePath = os.path.join(cfg_data["input_dir"], doc_id, source_doc["path"])
+        inFilePath = os.path.join(paths["input_dir"], doc_id, source_doc["path"])
         keyTranspose = source_doc["keyTranspose"]
 
         doc_metadata[f"{doc_id}_{ctr_files}"] = get_gabc_metadata(inFilePath)
         ctr_files = ctr_files + 1
 
         outFilePath = os.path.join(
-            cfg_data["output_dir_ly_data"], doc_id, source_doc["path"]
+            paths["output_dir_ly_data"], doc_id, source_doc["path"]
         ).replace(".gabc", ".ly")
         outFileDir = Path(outFilePath).parent
         Path(outFileDir).mkdir(parents=True, exist_ok=True)
 
-        cmdString = f"{cfg_data["gabctk_dir"]}/{cfg_data['gabctk_script_fname']} -i {inFilePath}  -l {outFilePath} -d {keyTranspose} -v"
-        # cmdString = f"{cfg_data["gabctk_dir"]}/{cfg_data['gabctk_script_fname']} -i {gabc_data_file}  -l {outFilePath} -d 2 -v"
+        cmdString = f"{configuration_data["gabctk_dir"]}/{filenames['gabctk_script_fname']} -i {inFilePath}  -l {outFilePath} -d {keyTranspose} -v"
         print_frame(
             "USING GABCTK",
-            cfg_data,
+            configuration_data,
             {"cmdString": cmdString, "outFilePath": outFilePath},
         )
 
         try:
-            logfile_path = cfg_data["gabctk_log_filepath"]
+            logfile_path = paths["gabctk_log_filepath"]
             logfile = open(logfile_path, "w")
             retcode = subprocess.call(cmdString, shell=True, stdout=logfile)
             if retcode < 0:
@@ -140,49 +129,28 @@ def analyze_conv_gabc_line(conv_ly_line):
     # ---------------
     #  DECLARATIONS
 
-    if "\\version" in subject_line:
-        return "version"
-    if "\\midi{}" in subject_line:
-        return "midi"
-    elif "\\header" in subject_line:
-        return "header"
-    elif "\\paper" in subject_line:
-        return "paper"
-    elif "\\key" in subject_line:
-        return "key"
+    for script_feature, event_type in script_features_declarations_map.items():
+        if script_feature in subject_line:
+            return event_type
 
     # ---------------
     #  VARIABLES
 
-    elif "MusiqueTheme =" in subject_line:
-        return "musiquetheme"
-    elif "Paroles =" in subject_line:
-        return "paroles"
+    for script_feature, event_type in script_features_variables_map.items():
+        if script_feature in subject_line:
+            return event_type
 
     # ---------------------------
     #  SCORE CREATION
 
-    elif "\\score" in subject_line:
-        return "score"
-    elif "  <<" in subject_line:
-        return "staffgroup"
-    elif "\\new Staff <<" in subject_line:
-        return "staff"
-    elif "\\new Voice" in subject_line:
-        return "voice"
-    elif "\\new Lyrics" in subject_line:
-        return "lyrics"
-    elif "\\layout" in subject_line:
-        return "layout"
-    elif "\\context" in subject_line:
-        return "context"
-    elif "\\transpose" in subject_line:
-        return "transpose"
+    for script_feature, event_type in script_features_score_map.items():
+        if script_feature in subject_line:
+            return event_type
 
     # ---------------------------
     #  PUNCTUATION
 
-    elif "%" in subject_line:
+    if "%" in subject_line:
         return "comment"
     elif "}" == subject_line:
         return "end_bracket"
@@ -190,6 +158,19 @@ def analyze_conv_gabc_line(conv_ly_line):
         return "end_dbl_ang_bracket"
     else:
         return None
+
+
+def remove_gabc_junk(str):
+    """Removes junk GABC characters"""
+    clean_line = str.replace("&zwj;*__", "")
+    clean_line = clean_line.replace("&zwj;*_", "")
+    clean_line = clean_line.replace("<nlba>", "")
+    clean_line = clean_line.replace("</nlba>", "")
+    clean_line = clean_line.replace("<eu>", "")
+    clean_line = clean_line.replace("</eu>", "")
+    clean_line = clean_line.replace("<sc>", "")
+    clean_line = clean_line.replace("</sc>", "")
+    return clean_line
 
 
 def copy_conv_gabc_vars(
@@ -214,19 +195,6 @@ def copy_conv_gabc_vars(
     gtr_comp_name = f"GtrComp{fname_slug}"
     gtr_solo_name = f"GtrSolo{fname_slug}"
 
-    bracket_delim_blocks = [
-        "header",
-        "paper",
-        "musiquetheme",
-        "paroles",
-        "score",
-        "lyrics",
-        "layout",
-        "voice",
-        "context",
-    ]
-
-    dbl_ang_bracket_delim_blocks = ["staffgroup", "staff"]
     ly_transpose = "c"
     output_types = ["vocals", "lyrics", "gtr_comp", "gtr_solo"]
     output_type = "vocals"
@@ -313,14 +281,7 @@ def copy_conv_gabc_vars(
             else:
                 # "Regular degular" text lines
                 if "musiquetheme" in ly_script_stack or "paroles" in ly_script_stack:
-                    ly_line = ly_line.replace("&zwj;*__", "")
-                    ly_line = ly_line.replace("&zwj;*_", "")
-                    ly_line = ly_line.replace("<nlba>", "")
-                    ly_line = ly_line.replace("</nlba>", "")
-                    ly_line = ly_line.replace("<eu>", "")
-                    ly_line = ly_line.replace("</eu>", "")
-                    ly_line = ly_line.replace("<sc>", "")
-                    ly_line = ly_line.replace("</sc>", "")
+                    ly_line = remove_gabc_junk(ly_line)
                     with open(get_write_path(output_type), "a") as non_evt_file:
                         non_evt_file.write(ly_line)
                     if output_type == "vocals":

@@ -4,7 +4,7 @@ Editors of Melodies - GSI's music typesetting toolkit
 
 ---
 
-> STATUS (XXVIII Aprilis MMXXVI)  
+> STATUS (Novembris MMXXVI)  
 Active Development -- Refactoring this into a Poetry project for better portability and collaboration
 
 ![Editoris Melicorum mascot image](./docs/static/edi_melicorum_pic.png "Editoris Melicorum mascot image")

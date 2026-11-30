@@ -3,35 +3,7 @@
 
 # The Engraver of Music gets all the packaged info written out and ready for publishing.
 
-import os
-from pathlib import Path
-
-from ..utils import print_frame, get_cfg_data
-
-template_replace_map = {
-    "TemplateTitle": "Title",
-    "TemplateSubtitle": "Subtitle",
-    "TemplateInstrument": "Instrument",
-    "TemplateComposer": "Composer",
-    "TemplateArranger": "Arranger",
-    "TemplateLyricsLink": "LyricsLink",
-    "TemplateVocals": "Vocals",
-    "TemplateLyrics": "Lyrics",
-    "TemplateGuitarAccomp": "GuitarAccomp",
-    "TemplateGuitarSolo": "GuitarSolo",
-    "TemplateTransposeKey": "TransposeKey",
-    "TemplateDatabase": "Database",
-    "TemplateDocTitleLat": "DocTitleLat",
-    "TemplateDocTitle": "DocTitle",
-    "TemplateDocPartLat": "DocPartLat",
-    "TemplateDocPart": "DocPart",
-    "TemplateDocVersionLat": "DocVersionLat",
-    "TemplateDocVersion": "DocVersion",
-    "TemplateOutLocation": "OutLocation",
-    "TemplateFilenameSlug": "FilenameSlug",
-}
-
-capitalized_vals = ["DocTitleLat"]
+from .engraver_utils import template_replace_map, capitalized_vals
 
 
 def write_song_ly(song_filepath, template_filepath, doc_data):
