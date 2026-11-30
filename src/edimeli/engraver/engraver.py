@@ -3,10 +3,6 @@
 
 # The Engraver of Music gets all the packaged info written out and ready for publishing.
 
-import os
-from pathlib import Path
-
-from ..utils import print_frame, get_cfg_data
 from .engraver_utils import template_replace_map, capitalized_vals
 
 

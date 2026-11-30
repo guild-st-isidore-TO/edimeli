@@ -6,11 +6,11 @@
 import os
 from pathlib import Path
 
-from ..utils import print_frame, get_cfg_data
+from ..utils import print_frame
+from ..configuration import filenames, paths, configuration_data
 
 # ---------------
 # CONFIGURATION
 
 file_dir = os.path.dirname(os.path.realpath(__file__))
-cfg_data = get_cfg_data()
-print_frame("WIP - SCHOLASTICUS MELICUS", cfg_data, {})
+print_frame("WIP - SCHOLASTICUS MELICUS", {}, {})

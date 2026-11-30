@@ -32,3 +32,27 @@ bracket_delim_blocks = [
 ]
 
 dbl_ang_bracket_delim_blocks = ["staffgroup", "staff"]
+
+script_features_declarations_map = {
+    "\\version": "version",
+    "\\midi{}": "midi",
+    "\\header": "header",
+    "\\paper": "paper",
+    "\\key": "key",
+}
+
+script_features_variables_map = {
+    "MusiqueTheme =": "musiquetheme",
+    "Paroles =": "paroles",
+}
+
+script_features_score_map = {
+    "\\score": "score",
+    "  <<": "staffgroup",
+    "\\new Staff <<": "staff",
+    "\\new Voice": "voice",
+    "\\new Lyrics": "lyrics",
+    "\\layout": "layout",
+    "\\context": "context",
+    "\\transpose": "transpose",
+}

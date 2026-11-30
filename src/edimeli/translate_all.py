@@ -1,19 +1,23 @@
 import argparse
 import pathlib
-import sys, os, time, json, logging, re
+import os, json, re
 
-from .utils import get_cfg_data, write_roman, write_roman_version
+from .utils import write_roman, write_roman_version
+from .configuration import filenames, paths, configuration_data
+
 from .draft_sheets import draft_sheets
-from .converter.converter import convert_gabc_to_ly, copy_conv_gabc_vars, copy_static_files
+from .converter.converter import (
+    convert_gabc_to_ly,
+    copy_conv_gabc_vars,
+    copy_static_files,
+)
 from .engraver.engraver import (
     write_song_ly,
     write_title_ly,
     write_layout_ly,
 )
 
-cfg_data = get_cfg_data()
-
-input_dir_data = pathlib.Path(cfg_data["input_dir"])
+input_dir_data = pathlib.Path(paths["input_dir"])
 input_dir_list = list(input_dir_data.iterdir())
 input_dir_project_dirs = list(filter(lambda item: item.is_dir(), input_dir_list))
 input_dir_projects = list(map(lambda path_obj: path_obj.name, input_dir_project_dirs))
@@ -30,21 +34,15 @@ def translate_all():
     print(f"> TRANSLATE VOICE")
     print(f">")
 
-    # input_documents = cfg_data["documents"]
-
     # ------------------------------------
     # ARRANGE / COMPOSE
 
     for proj_id in input_dir_projects:
         doc_id = proj_id
-        # doc_source_filename = f"{doc_id}.ly"
-        # doc_source_path = os.path.join(
-        #     cfg_data["output_dir_ly_data"], doc_id, doc_source_filename
-        # )
         doc_version = "0.8"
 
         proj_meta_path = os.path.join(
-            cfg_data["input_dir"], doc_id, cfg_data["input_meta_filename"]
+            paths["input_dir"], doc_id, filenames["input_meta_filename"]
         )
         in_meta = {}
         with open(proj_meta_path) as f:
@@ -57,13 +55,13 @@ def translate_all():
         # Templates
 
         template_title_path = os.path.join(
-            cfg_data["data_templates_dir"], "ed_melicorum_title.ly"
+            paths["data_templates_dir"], "ed_melicorum_title.ly"
         )
         template_layout_path = os.path.join(
-            cfg_data["data_templates_dir"], "layout_all.ly"
+            paths["data_templates_dir"], "layout_all.ly"
         )
         template_gt_all_path = os.path.join(
-            cfg_data["data_templates_dir"], "bookpart_gtr_all.ly"
+            paths["data_templates_dir"], "bookpart_gtr_all.ly"
         )
 
         gabc_file_meta = convert_gabc_to_ly(doc_id, in_doc["sourceDocs"])
@@ -72,33 +70,33 @@ def translate_all():
         # LilyPond variables
 
         vars_vocals_path = os.path.join(
-            cfg_data["output_dir_ly"], doc_id, f"{doc_id}_vocals.ly"
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_vocals.ly"
         )
         vars_lyrics_path = os.path.join(
-            cfg_data["output_dir_ly"], doc_id, f"{doc_id}_lyrics.ly"
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_lyrics.ly"
         )
         vars_gt_comp_path = os.path.join(
-            cfg_data["output_dir_ly"], doc_id, f"{doc_id}_gt_comp.ly"
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_gt_comp.ly"
         )
         vars_gt_solo_path = os.path.join(
-            cfg_data["output_dir_ly"], doc_id, f"{doc_id}_gt_solo.ly"
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_gt_solo.ly"
         )
 
         # ----------------------
         # LilyPond bookpart sets
 
         bookparts_gt_all = os.path.join(
-            cfg_data["output_dir_ly"], doc_id, f"{doc_id}_bkpts_gt_all.ly"
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_bkpts_gt_all.ly"
         )
 
         # ------------------------
         # Document sections, parts
 
         title_gt_all_path = os.path.join(
-            cfg_data["output_dir_ly"], doc_id, f"{doc_id}_title_gt_all.ly"
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_title_gt_all.ly"
         )
         layout_gt_all_path = os.path.join(
-            cfg_data["output_dir_ly"], doc_id, f"{doc_id}_layout_gt_all.ly"
+            configuration_data["output_dir_ly"], doc_id, f"{doc_id}_layout_gt_all.ly"
         )
 
         in_doc.update({"id": doc_id, "path": layout_gt_all_path})
@@ -110,15 +108,13 @@ def translate_all():
             print(f"> get_intermediate_ly_paths()")
             print(f"    source_doc: {source_doc}")
             cleaned_path = source_doc["path"].replace(".gabc", ".ly")
-            return os.path.join(cfg_data["output_dir_ly_data"], doc_id, cleaned_path)
+            return os.path.join(paths["output_dir_ly_data"], doc_id, cleaned_path)
 
         intermediate_ly_pathmap = map(get_intermediate_ly_paths, in_doc["sourceDocs"])
         intermediate_ly_paths = list(intermediate_ly_pathmap)
         print(type(intermediate_ly_paths))
         print("> intermediate_ly_paths")
         print("> " + json.dumps(list(intermediate_ly_paths), indent=2))
-
-        
 
         # ------------------------
         # Preparing to write to files
@@ -169,7 +165,7 @@ def translate_all():
 
         layout_data = {
             "FilenameSlug": doc_id,
-            "OutLocation": '.',
+            "OutLocation": ".",
         }
         write_layout_ly(layout_gt_all_path, template_layout_path, layout_data)
 
