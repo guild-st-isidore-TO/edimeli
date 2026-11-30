@@ -7,6 +7,12 @@ import sys, subprocess, os, shutil
 from pathlib import Path
 
 from ..utils import print_frame, get_cfg_data
+from .converter_utils import (
+    source_abbrevs,
+    meta_prop_keywords,
+    bracket_delim_blocks,
+    dbl_ang_bracket_delim_blocks,
+)
 
 # -------------
 # CONFIGURATION
@@ -20,26 +26,6 @@ Path(cfg_data["output_dir_ly_data"]).mkdir(parents=True, exist_ok=True)
 def get_gabc_metadata(gabc_data_file):
     print(f"> get_gabc_metadata()")
     print(f"    gabc_data_file: {gabc_data_file}")
-
-    source_abbrevs = {
-        "Liber antiphonarius, 1960": "L.Ant '60",
-        "The Liber Usualis, 1961": "L.Usu '61",
-        "Chants of the Church, 1956": "Ch.otC '56",
-        "Graduale Romanum, 1908": "G.Rom '08",
-        "Graduale Romanum, 1961": "G.Rom '61",
-        "Graduale Romanum, 1974": "G.Rom '74",
-        "Graduale simplex, 1975": "G.Smp '75",
-        "Gregorian Missal, 1990": "Gr.Mis '90",
-        "Liber cantualis, 1983": "L.Cant '83",
-    }
-    meta_prop_keywords = [
-        "name",
-        "office",
-        "mode",
-        "book",
-        "transcriber",
-        "publisher",
-    ]
 
     gabc_metadata = {}
 
@@ -70,17 +56,17 @@ def copy_static_files(doc_id):
         print(f"    in_path: {in_path}")
         print(f"    out_path: {out_path}")
         return {
-            'in': in_path,
-            'out': out_path,
+            "in": in_path,
+            "out": out_path,
         }
-    static_filepaths = cfg_data['static_internal_paths']
+
+    static_filepaths = cfg_data["static_internal_paths"]
     static_out_path_data = list(map(get_static_outpath_obj, static_filepaths))
 
     for out_idx, out_path_obj in enumerate(static_out_path_data, start=1):
-        src = out_path_obj['in']
-        dest = out_path_obj['out']
+        src = out_path_obj["in"]
+        dest = out_path_obj["out"]
         shutil.copy(src, dest)
-
 
 
 def convert_gabc_to_ly(doc_id, source_docs):
@@ -192,6 +178,19 @@ def analyze_conv_gabc_line(conv_ly_line):
         return None
 
 
+def remove_gabc_junk(str):
+    """Removes junk GABC characters"""
+    clean_line = str.replace("&zwj;*__", "")
+    clean_line = clean_line.replace("&zwj;*_", "")
+    clean_line = clean_line.replace("<nlba>", "")
+    clean_line = clean_line.replace("</nlba>", "")
+    clean_line = clean_line.replace("<eu>", "")
+    clean_line = clean_line.replace("</eu>", "")
+    clean_line = clean_line.replace("<sc>", "")
+    clean_line = clean_line.replace("</sc>", "")
+    return clean_line
+
+
 def copy_conv_gabc_vars(
     fname_slug,
     conv_ly_filepath,
@@ -214,19 +213,6 @@ def copy_conv_gabc_vars(
     gtr_comp_name = f"GtrComp{fname_slug}"
     gtr_solo_name = f"GtrSolo{fname_slug}"
 
-    bracket_delim_blocks = [
-        "header",
-        "paper",
-        "musiquetheme",
-        "paroles",
-        "score",
-        "lyrics",
-        "layout",
-        "voice",
-        "context",
-    ]
-
-    dbl_ang_bracket_delim_blocks = ["staffgroup", "staff"]
     ly_transpose = "c"
     output_types = ["vocals", "lyrics", "gtr_comp", "gtr_solo"]
     output_type = "vocals"
@@ -313,14 +299,7 @@ def copy_conv_gabc_vars(
             else:
                 # "Regular degular" text lines
                 if "musiquetheme" in ly_script_stack or "paroles" in ly_script_stack:
-                    ly_line = ly_line.replace("&zwj;*__", "")
-                    ly_line = ly_line.replace("&zwj;*_", "")
-                    ly_line = ly_line.replace("<nlba>", "")
-                    ly_line = ly_line.replace("</nlba>", "")
-                    ly_line = ly_line.replace("<eu>", "")
-                    ly_line = ly_line.replace("</eu>", "")
-                    ly_line = ly_line.replace("<sc>", "")
-                    ly_line = ly_line.replace("</sc>", "")
+                    ly_line = remove_gabc_junk(ly_line)
                     with open(get_write_path(output_type), "a") as non_evt_file:
                         non_evt_file.write(ly_line)
                     if output_type == "vocals":

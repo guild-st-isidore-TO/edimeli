@@ -96,10 +96,6 @@ def get_cfg_data():
     return cfg_data
 
 
-def get_repo_dir():
-    return repo_dir
-
-
 def print_char_line(char, num_chars):
     out = ""
     for x in range(num_chars):
