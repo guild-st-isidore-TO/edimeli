@@ -32,8 +32,7 @@ Finished documents are sent to the `output/` directory, organized with the same 
 
 #### Requirements
 
-**gabctk** `v240107` -- GABC conversion toolkit
-
+**gabctk** `v240107` -- GABC conversion toolkit  
 <https://github.com/jperon/gabctk/blob/master/README-en.md>
 
 **LilyPond** `v2.25.13` -- Digital music typesetting  
