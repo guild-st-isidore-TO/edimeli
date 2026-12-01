@@ -4,22 +4,17 @@ Editors of Melodies - GSI's music typesetting toolkit
 
 ---
 
-> STATUS (Novembris MMXXVI)  
-Active Development -- Refactoring this into a Poetry project for better portability and collaboration
-
 ![Editoris Melicorum mascot image](./docs/static/edi_melicorum_pic.png "Editoris Melicorum mascot image")
 
-EdiMeli is a digital music typesetting toolkit for music ministries in Catholic parishes. The toolkit helps build musical arrangements around traditional hymns in Gregorian notation. As well as laying them out into documents, both for the congregation and the choir/musicians.
-
-For more info, check out [this PDF handout on `EMEL v0.0.7`](./docs/static/emel-antiphons-1.1.pdf)
+EdiMeli is a digital music typesetting toolkit for music ministries in Catholic parishes. The toolkit can translate traditional hymns from Gregorian notation into standard notation that's legible to the modern choir/musician.
 
 ### Examples
 
 Different sheet types for the same hymn:
 
-1. [Complete guitar](./docs/static/marian-antiphons-simple-all-v0.8.pdf)
-1. [Guitar accompanist](./docs/static/marian-antiphons-simple-accomp-v0.8.pdf)
-1. [Guitar soloist](./docs/static/marian-antiphons-simple-solo-v0.8.pdf)
+- [Marian Antiphons (Simple)](./docs/static/marian-antiphons-simple_layout-v0.9.pdf)
+- [Marian Antiphons (Solemn)](./docs/static/marian-antiphons-solemn_layout-v0.9.pdf)
+- [Marian Hymns](./docs/static/marian-hymns_layout-v0.9.pdf)
 
 ## LOCAL USAGE
 
@@ -37,18 +32,17 @@ Finished documents are sent to the `output/` directory, organized with the same 
 
 #### Requirements
 
-**gabctk** `v240107` -- GABC conversion toolkit
-
-https://github.com/jperon/gabctk/blob/master/README-en.md
+**gabctk** `v240107` -- GABC conversion toolkit  
+<https://github.com/jperon/gabctk/blob/master/README-en.md>
 
 **LilyPond** `v2.25.13` -- Digital music typesetting  
-https://lilypond.org/download.html
+<https://lilypond.org/download.html>
 
 #### Suggestions
 
 **Frescobaldi** -- Lilypond viewer and editor
 
-https://github.com/frescobaldi/frescobaldi/wiki
+<https://github.com/frescobaldi/frescobaldi/wiki>
 
 ## CONFIGURATION
 
@@ -68,7 +62,7 @@ The `paths` object in the config file looks like:
 }
 ```
 
-The `gabctkDirectory` needs to be configured to point to a local instance/clone of `gabctk`. See repo: https://github.com/jperon/gabctk
+The `gabctkDirectory` needs to be configured to point to a local instance/clone of `gabctk`. See repo: <https://github.com/jperon/gabctk>
 
 ## CONTRIBUTING
 

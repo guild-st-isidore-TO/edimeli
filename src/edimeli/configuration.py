@@ -14,7 +14,7 @@ generated_dir = output_ly_dir
 filenames = {
     "gabctk_script_fname": "gabctk.py",
     "cfg_filename": "edimeli.config.json",
-    "input_meta_filename": "metadata.json",
+    "input_meta_filename": "config.json",
     "static_internal_paths": [
         "ed_melicorum_header.ly",
         "ed_melicorum_paper.ly",
